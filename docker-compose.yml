@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: foodcart_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: foodcart_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./src/main/resources/database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./src/main/resources/database/seed_expanded.sql:/docker-entrypoint-initdb.d/02_seed.sql
+    networks:
+      - foodcart_network
+
+  app:
+    build: .
+    container_name: foodcart_web
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DB_URL: jdbc:mysql://db:3306/foodcart_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    ports:
+      - "8080:8080"
+    networks:
+      - foodcart_network
+
+volumes:
+  db_data:
+
+networks:
+  foodcart_network:
+    driver: bridge

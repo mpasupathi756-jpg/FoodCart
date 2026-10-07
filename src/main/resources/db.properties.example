@@ -1,0 +1,5 @@
+# Database Configuration Template
+# Copy this file to db.properties and set your local MySQL credentials
+DB_URL=jdbc:mysql://localhost:3306/foodcart_db
+DB_USERNAME=root
+DB_PASSWORD=root

@@ -1,0 +1,11 @@
+# Environment configuration
+db.properties
+.env
+
+# Maven
+target/
+
+# IDEs
+.vscode/
+.idea/
+*.iml
