@@ -29,6 +29,14 @@
             <artifactId>mysql-connector-j</artifactId>
             <version>8.3.0</version>
         </dependency>
+
+        <!-- Embedded fallback for free demos without external database credentials -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.3.232</version>
+            <scope>runtime</scope>
+        </dependency>
         
         <!-- JSTL (Jakarta EE 10 / Tomcat 10.1 compatible) -->
         <dependency>

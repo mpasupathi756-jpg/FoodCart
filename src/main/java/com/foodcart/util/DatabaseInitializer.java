@@ -76,7 +76,11 @@ public class DatabaseInitializer {
             } catch (Exception ignored) {}
         }
 
-        if (dbUrl == null) dbUrl = "jdbc:mysql://localhost:3306/foodcart_db";
+        // No external credentials means DBConnection will use its embedded H2 demo database.
+        if (dbUrl == null || dbUrl.isBlank()) {
+            System.out.println("[INFO] DB_URL not set. Using embedded H2 demo database.");
+            return;
+        }
         if (user == null) user = "root";
         if (pass == null) pass = "root";
 
