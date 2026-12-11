@@ -10,7 +10,11 @@ INSERT INTO users (name, email, password, phone, role) VALUES
 ('Kenji Sato', 'owner.tokyo@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5553456789', 'RESTAURANT'),
 ('Jack Miller', 'owner.burger@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5554567890', 'RESTAURANT'),
 ('Mateo Hernandez', 'owner.tacos@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5555678901', 'RESTAURANT'),
-('Chloe Dubois', 'owner.bakery@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5556789012', 'RESTAURANT')
+('Chloe Dubois', 'owner.bakery@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5556789012', 'RESTAURANT'),
+('Arjun Nair', 'owner.coastal@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5557890123', 'RESTAURANT'),
+('Nisha Patel', 'owner.greenbowl@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5558901234', 'RESTAURANT'),
+('Min-Jun Park', 'owner.seoul@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5559012345', 'RESTAURANT'),
+('Sofia Martin', 'owner.brewbrunch@foodcart.com', '$2a$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '5550123456', 'RESTAURANT')
 ON DUPLICATE KEY UPDATE name=VALUES(name);
 
 -- 2. Insert Categories
@@ -29,17 +33,22 @@ ON DUPLICATE KEY UPDATE name=VALUES(name), description=VALUES(description);
 -- 3. Update Existing Spice Hub Restaurant Image & Info
 UPDATE restaurants 
 SET image = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700&auto=format&fit=crop&q=80',
-    description = 'Authentic North & South Indian Curries, Royal Dum Biryanis & Tandoori'
+    description = 'Authentic North & South Indian Curries, Royal Dum Biryanis & Tandoori',
+    address = '123 Curry Ave, Indiranagar, Bangalore'
 WHERE id = 1;
 
 -- 4. Insert Additional Partner Restaurants
 INSERT INTO restaurants (id, user_id, restaurant_name, description, address, phone, image, status) VALUES
-(2, (SELECT id FROM users WHERE email='owner.bella@foodcart.com'), 'Bella Italia Ristorante', 'Wood-Fired Neapolitan Pizza, Truffle Pasta & Artisan Gelato', '45 Piazza Venezia, Gourmet District', '5552345678', 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
-(3, (SELECT id FROM users WHERE email='owner.tokyo@foodcart.com'), 'Tokyo Express & Ramen Bar', '24-hr Tonkotsu Broth Ramen, Fresh Salmon Rolls & Pork Gyoza', '88 Sakura Way, Midtown Center', '5553456789', 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
-(4, (SELECT id FROM users WHERE email='owner.burger@foodcart.com'), 'The Burger Foundry', 'Smash Angus Beef Burgers, Truffle Loaded Fries & Shakes', '12 Ironworks Blvd, Downtown', '5554567890', 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
-(5, (SELECT id FROM users WHERE email='owner.tacos@foodcart.com'), 'Taqueria El Sol', 'Authentic Mexican Street Tacos, Cheesy Quesadillas & Churros', '204 Sunset Promenade, West End', '5555678901', 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
-(6, (SELECT id FROM users WHERE email='owner.bakery@foodcart.com'), 'Le Petit Croissant Patisserie', 'French Flaky Croissants, Decadent Lava Cakes & Specialty Coffee', '7 Champs Elysees St, Art District', '5556789012', 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&auto=format&fit=crop&q=80', 'ACTIVE')
-ON DUPLICATE KEY UPDATE restaurant_name=VALUES(restaurant_name), description=VALUES(description), image=VALUES(image);
+(2, (SELECT id FROM users WHERE email='owner.bella@foodcart.com'), 'Bella Italia Ristorante', 'Wood-Fired Neapolitan Pizza, Truffle Pasta & Artisan Gelato', '45 Piazza Venezia, Koramangala, Bangalore', '5552345678', 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
+(3, (SELECT id FROM users WHERE email='owner.tokyo@foodcart.com'), 'Tokyo Express & Ramen Bar', '24-hr Tonkotsu Broth Ramen, Fresh Salmon Rolls & Pork Gyoza', '88 Sakura Way, Whitefield, Bangalore', '5553456789', 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
+(4, (SELECT id FROM users WHERE email='owner.burger@foodcart.com'), 'The Burger Foundry', 'Smash Angus Beef Burgers, Truffle Loaded Fries & Shakes', '12 Ironworks Blvd, HSR Layout, Bangalore', '5554567890', 'https://images.unsplash.com/photo-1550547660-d9450f859349?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
+(5, (SELECT id FROM users WHERE email='owner.tacos@foodcart.com'), 'Taqueria El Sol', 'Authentic Mexican Street Tacos, Cheesy Quesadillas & Churros', '204 Sunset Promenade, MG Road, Bangalore', '5555678901', 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
+(6, (SELECT id FROM users WHERE email='owner.bakery@foodcart.com'), 'Le Petit Croissant Patisserie', 'French Flaky Croissants, Decadent Lava Cakes & Specialty Coffee', '7 Champs Elysees St, Indiranagar, Bangalore', '5556789012', 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
+(7, (SELECT id FROM users WHERE email='owner.coastal@foodcart.com'), 'Coastal Curry House', 'Kerala seafood, Malabar biryani and coconut-rich homestyle curries', '19 Sea Breeze Road, Whitefield, Bangalore', '5557890123', 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
+(8, (SELECT id FROM users WHERE email='owner.greenbowl@foodcart.com'), 'Green Bowl Co.', 'Fresh grain bowls, colorful salads and plant-powered comfort food', '5 Garden Lane, HSR Layout, Bangalore', '5558901234', 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
+(9, (SELECT id FROM users WHERE email='owner.seoul@foodcart.com'), 'Seoul Street Kitchen', 'Korean fried chicken, kimchi bowls and smoky street-food favorites', '61 Hanok Street, Koramangala, Bangalore', '5559012345', 'https://images.unsplash.com/photo-1498654896293-37a868e72aa0?w=700&auto=format&fit=crop&q=80', 'ACTIVE'),
+(10, (SELECT id FROM users WHERE email='owner.brewbrunch@foodcart.com'), 'Brew & Brunch Club', 'All-day breakfast, specialty coffee and loaded weekend brunch plates', '40 Central Avenue, MG Road, Bangalore', '5550123456', 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=700&auto=format&fit=crop&q=80', 'ACTIVE')
+ON DUPLICATE KEY UPDATE restaurant_name=VALUES(restaurant_name), description=VALUES(description), address=VALUES(address), image=VALUES(image);
 
 -- 5. Update existing food items with accurate Unsplash imagery
 UPDATE food_items SET image = 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=500' WHERE id = 1;
@@ -101,6 +110,32 @@ INSERT INTO food_items (id, restaurant_id, category_id, name, description, price
 (32, 6, 9, 'Iced Vanilla Caramel Cold Brew', '16-hour steeped Arabica cold brew poured over milk with Madagascar vanilla and sea salt caramel drizzle', 5.50, 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
+-- Coastal Curry House items
+INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
+(33, 7, 4, 'Malabar Fish Biryani', 'Fragrant basmati rice layered with coastal spices, tender fish and fried onions', 14.99, 'https://images.unsplash.com/photo-1631515242808-497c3fbd3972?w=500', 1),
+(34, 7, 1, 'Coconut Chicken Curry', 'Slow-cooked chicken in a silky coconut gravy with curry leaves and roasted spices', 12.49, 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=500', 1)
+ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
+
+-- Green Bowl Co. items
+INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
+(35, 8, 1, 'Rainbow Harvest Bowl', 'Quinoa, roasted vegetables, avocado, chickpeas and lemon tahini dressing', 11.99, 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500', 1),
+(36, 8, 2, 'Paneer Tikka Grain Bowl', 'Charred paneer, brown rice, greens, pickled onions and mint yogurt', 12.99, 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500', 1)
+ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
+
+-- Seoul Street Kitchen items
+INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
+(37, 9, 7, 'Korean Gochujang Chicken', 'Crispy chicken glazed with sweet-spicy gochujang, sesame and scallions', 13.49, 'https://images.unsplash.com/photo-1562967916-eb82221dfb92?w=500', 1),
+(38, 9, 2, 'Kimchi Sesame Dumplings', 'Pan-seared dumplings filled with kimchi, vegetables and toasted sesame', 8.49, 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=500', 1)
+ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
+
+-- Brew & Brunch Club items
+INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
+(39, 10, 1, 'South Indian Breakfast Plate', 'Crisp dosa, soft idli, vada, sambar and three house chutneys', 9.49, 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500', 1),
+(40, 10, 1, 'Avocado Sourdough Toast', 'Creamy avocado, cherry tomatoes, chili flakes and poached egg on toasted sourdough', 10.99, 'https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=500', 1),
+(41, 10, 9, 'South Indian Filter Coffee', 'Bold freshly brewed coffee with steamed milk and jaggery sweetness', 3.99, 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500', 1),
+(42, 10, 9, 'Berry Yogurt Smoothie', 'Chilled berries, Greek yogurt, banana and a touch of honey', 6.99, 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=500', 1)
+ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
+
 -- 7. Seed Nutrition Records for All New Food Items
 INSERT INTO nutrition (food_id, calories, protein, carbohydrates, fat, fiber, serving_size) VALUES
 (6, 280, 7.0, 42.0, 9.0, 2.0, '1 piece (120g)'),
@@ -129,5 +164,15 @@ INSERT INTO nutrition (food_id, calories, protein, carbohydrates, fat, fiber, se
 (29, 490, 6.0, 54.0, 28.0, 4.0, '1 cake (170g)'),
 (30, 460, 7.0, 44.0, 28.0, 1.0, '1 slice (160g)'),
 (31, 360, 8.0, 38.0, 20.0, 3.0, '1 pastry (110g)'),
-(32, 180, 3.0, 28.0, 6.0, 0.0, '400ml')
+(32, 180, 3.0, 28.0, 6.0, 0.0, '400ml'),
+(33, 640, 28.0, 74.0, 22.0, 4.0, '1 bowl (420g)'),
+(34, 560, 34.0, 18.0, 32.0, 3.0, '350g'),
+(35, 520, 18.0, 68.0, 18.0, 12.0, '450g'),
+(36, 610, 25.0, 64.0, 24.0, 9.0, '430g'),
+(37, 690, 38.0, 52.0, 32.0, 3.0, '350g'),
+(38, 360, 12.0, 42.0, 15.0, 4.0, '6 pieces (190g)'),
+(39, 480, 13.0, 72.0, 15.0, 5.0, '1 plate (420g)'),
+(40, 510, 18.0, 48.0, 28.0, 9.0, '1 toast (280g)'),
+(41, 120, 4.0, 18.0, 4.0, 0.0, '250ml'),
+(42, 260, 12.0, 38.0, 8.0, 6.0, '400ml')
 ON DUPLICATE KEY UPDATE calories=VALUES(calories), protein=VALUES(protein), carbohydrates=VALUES(carbohydrates), fat=VALUES(fat), fiber=VALUES(fiber), serving_size=VALUES(serving_size);

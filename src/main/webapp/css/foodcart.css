@@ -1054,6 +1054,12 @@ a {
 /* ==============================================================
    6. DISHES CATALOG GRID & CARDS
    ============================================================== */
+.fc-restaurant-card,
+.fc-dish-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 360px;
+}
+
 .fc-dishes-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));

@@ -6,6 +6,9 @@ import com.foodcart.util.DBConnection;
 import com.foodcart.exception.FoodCartException;
 
 import java.sql.*;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 public class NutritionDAOImpl implements NutritionDAO {
@@ -51,22 +54,40 @@ public class NutritionDAOImpl implements NutritionDAO {
             stmt.setInt(1, foodId);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    Nutrition n = new Nutrition();
-                    n.setId(rs.getInt("id"));
-                    n.setFoodId(rs.getInt("food_id"));
-                    n.setCalories(rs.getInt("calories"));
-                    n.setProtein(rs.getBigDecimal("protein"));
-                    n.setCarbohydrates(rs.getBigDecimal("carbohydrates"));
-                    n.setFat(rs.getBigDecimal("fat"));
-                    n.setFiber(rs.getBigDecimal("fiber"));
-                    n.setServingSize(rs.getString("serving_size"));
-                    return Optional.of(n);
+                    return Optional.of(mapRowToNutrition(rs));
                 }
             }
         } catch (SQLException e) {
             throw new FoodCartException("Error finding nutrition", e);
         }
         return Optional.empty();
+    }
+
+    @Override
+    public Map<Integer, Nutrition> findByFoodIds(Collection<Integer> foodIds) {
+        Map<Integer, Nutrition> nutritionByFoodId = new LinkedHashMap<>();
+        if (foodIds == null || foodIds.isEmpty()) {
+            return nutritionByFoodId;
+        }
+
+        String placeholders = String.join(",", java.util.Collections.nCopies(foodIds.size(), "?"));
+        String sql = "SELECT * FROM nutrition WHERE food_id IN (" + placeholders + ")";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            int index = 1;
+            for (Integer foodId : foodIds) {
+                stmt.setInt(index++, foodId);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Nutrition nutrition = mapRowToNutrition(rs);
+                    nutritionByFoodId.put(nutrition.getFoodId(), nutrition);
+                }
+            }
+        } catch (SQLException e) {
+            throw new FoodCartException("Error finding nutrition for food items", e);
+        }
+        return nutritionByFoodId;
     }
 
     @Override
@@ -89,5 +110,18 @@ public class NutritionDAOImpl implements NutritionDAO {
         stmt.setBigDecimal(5, nutrition.getFat());
         stmt.setBigDecimal(6, nutrition.getFiber());
         stmt.setString(7, nutrition.getServingSize());
+    }
+
+    private Nutrition mapRowToNutrition(ResultSet rs) throws SQLException {
+        Nutrition nutrition = new Nutrition();
+        nutrition.setId(rs.getInt("id"));
+        nutrition.setFoodId(rs.getInt("food_id"));
+        nutrition.setCalories(rs.getInt("calories"));
+        nutrition.setProtein(rs.getBigDecimal("protein"));
+        nutrition.setCarbohydrates(rs.getBigDecimal("carbohydrates"));
+        nutrition.setFat(rs.getBigDecimal("fat"));
+        nutrition.setFiber(rs.getBigDecimal("fiber"));
+        nutrition.setServingSize(rs.getString("serving_size"));
+        return nutrition;
     }
 }

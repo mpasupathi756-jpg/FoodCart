@@ -2,7 +2,6 @@
 <%@ page import="java.util.List" %>
 <%@ page import="java.util.Map" %>
 <%@ page import="java.util.HashMap" %>
-<%@ page import="java.util.Optional" %>
 <%@ page import="com.foodcart.model.Restaurant" %>
 <%@ page import="com.foodcart.model.FoodItem" %>
 <%@ page import="com.foodcart.model.Category" %>
@@ -32,6 +31,9 @@
         }
     }
     List<FoodItem> foodItems = foodItemDAO.findAll();
+    Map<Integer, Nutrition> nutritionByFoodId = nutritionDAO.findByFoodIds(
+        foodItems != null ? foodItems.stream().map(FoodItem::getId).toList() : List.of()
+    );
     List<Category> categories = categoryDAO.findAll();
     Map<Integer, String> categoryMap = new HashMap<>();
     for (Category c : categories) {
@@ -64,7 +66,11 @@
         })();
     </script>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/foodcart.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preload" as="image" fetchpriority="high" href="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 </head>
 <body>
 
@@ -178,7 +184,7 @@
                     <div class="fc-stat-item">
                         <div class="fc-stat-icon"><i class="fa-solid fa-users"></i></div>
                         <div class="fc-stat-text">
-                            <h4>500+</h4>
+                            <h4><%= restaurants != null ? restaurants.size() : 0 %>+</h4>
                             <p>Restaurants</p>
                         </div>
                     </div>
@@ -210,7 +216,7 @@
                         <small>UP TO</small>
                         30% OFF
                     </div>
-                    <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80" class="fc-hero-dish-img" alt="Special Gourmet Royal Biryani">
+                    <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&auto=format&fit=crop&q=80" class="fc-hero-dish-img" alt="Special Gourmet Royal Biryani" width="800" height="800" fetchpriority="high">
                 </div>
             </div>
         </div>
@@ -313,7 +319,7 @@
                             ? r.getImage()
                             : "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700&auto=format&fit=crop&q=80";
                         String discount = (rIdx % 2 == 0) ? "20% OFF UP TO &#8377;85" : "30% OFF UP TO &#8377;85";
-                        String rating = (rIdx == 2) ? "4.6 ★" : "4.8 ★";
+                        String rating = (r.getId() != null && r.getId() == 2) ? "4.6 ★" : "4.8 ★";
                 %>
                         <div class="fc-restaurant-card" 
                              data-restaurant-name="<%= r.getRestaurantName().toLowerCase() %>"
@@ -321,7 +327,7 @@
                              data-restaurant-location="<%= r.getAddress() != null ? r.getAddress().toLowerCase() : "bangalore" %>"
                              onclick="filterByRestaurant('<%= r.getRestaurantName().replace("'", "\\'") %>')">
                             <div class="fc-restaurant-img-wrap">
-                                <img src="<%= restImg %>" alt="<%= r.getRestaurantName() %>">
+                                <img src="<%= restImg %>" alt="<%= r.getRestaurantName() %>" loading="lazy" decoding="async" width="700" height="460">
                                 <div class="fc-badge-offer"><%= discount %></div>
                                 <button type="button" class="fc-heart-btn" title="Add to favorites" onclick="event.stopPropagation(); this.classList.toggle('active');">
                                     <i class="fa-regular fa-heart"></i>
@@ -413,7 +419,7 @@
                             isVeg = false;
                         }
 
-                        Optional<Nutrition> nutOpt = nutritionDAO.findByFoodId(item.getId());
+                        Nutrition nut = nutritionByFoodId.get(item.getId());
                         String categoryTag = categoryMap.getOrDefault(item.getCategoryId(), "Main Course");
                         String itemImg = (item.getImage() != null && !item.getImage().trim().isEmpty())
                             ? item.getImage()
@@ -421,6 +427,7 @@
                         Restaurant dishRest = restaurantMap.get(item.getRestaurantId());
                         String restLoc = dishRest != null && dishRest.getAddress() != null ? dishRest.getAddress().toLowerCase() : "bangalore";
                         String restName = dishRest != null ? dishRest.getRestaurantName().toLowerCase() : "";
+                        String restaurantRating = (dishRest != null && dishRest.getId() != null && dishRest.getId() == 2) ? "4.6" : "4.8";
                 %>
                     <div class="fc-dish-card" 
                          data-dish-name="<%= item.getName().toLowerCase() %>"
@@ -430,6 +437,7 @@
                          data-restaurant-loc="<%= restLoc %>"
                          data-restaurant-name="<%= restName %>"
                          data-is-veg="<%= isVeg %>"
+                         data-rating="<%= restaurantRating %>"
                          data-price="<%= item.getPrice() %>">
                         
                         <div class="fc-dish-info">
@@ -440,9 +448,7 @@
                             
                             <p class="fc-dish-desc"><%= item.getDescription() != null ? item.getDescription() : "Fresh ingredients prepared by master chefs." %></p>
                             
-                            <% if (nutOpt.isPresent()) { 
-                                Nutrition nut = nutOpt.get();
-                            %>
+                            <% if (nut != null) { %>
                                 <div class="fc-nutrition-chip">
                                     <i class="fa-solid fa-fire" style="color: #F59E0B;"></i>
                                     <span><%= nut.getCalories() %> kcal</span>
@@ -452,7 +458,7 @@
                         </div>
 
                         <div class="fc-dish-action">
-                            <img src="<%= itemImg %>" class="fc-dish-thumb" alt="<%= item.getName() %>">
+                            <img src="<%= itemImg %>" class="fc-dish-thumb" alt="<%= item.getName() %>" loading="lazy" decoding="async" width="104" height="104">
                             <form action="${pageContext.request.contextPath}/customer/cart/add" method="POST" style="margin: 0; width: 100%; display: flex; justify-content: center;">
                                 <input type="hidden" name="foodId" value="<%= item.getId() %>">
                                 <input type="hidden" name="quantity" value="1">
@@ -764,6 +770,18 @@
             const noSearchResults = document.getElementById('noSearchResults');
             const noResultsText = document.getElementById('noResultsText');
             const dishesGrid = document.getElementById('dishesGrid');
+            const dishCards = Array.from(document.querySelectorAll('.fc-dish-card'));
+            const restCards = Array.from(document.querySelectorAll('.fc-restaurant-card'));
+            const originalDishOrder = dishCards.slice();
+            let searchFrame = null;
+
+            function scheduleFilter() {
+                if (searchFrame !== null) cancelAnimationFrame(searchFrame);
+                searchFrame = requestAnimationFrame(function() {
+                    searchFrame = null;
+                    applyFilters();
+                });
+            }
 
             // Two-way synchronization between Top Navbar Search & Hero Search
             function onSearchUpdate(val) {
@@ -773,7 +791,7 @@
                 if (heroSearchInput && heroSearchInput.value !== val) heroSearchInput.value = val;
 
                 if (topSearchClear) topSearchClear.style.display = currentSearchTerm ? 'block' : 'none';
-                applyFilters();
+                scheduleFilter();
             }
 
             if (topSearchInput) {
@@ -843,8 +861,6 @@
 
             // Master Filter Function
             function applyFilters() {
-                const dishCards = Array.from(document.querySelectorAll('.fc-dish-card'));
-                const restCards = Array.from(document.querySelectorAll('.fc-restaurant-card'));
                 let visibleCount = 0;
 
                 dishCards.forEach(card => {
@@ -930,17 +946,25 @@
 
             // Sorting Function
             function sortDishes() {
-                const dishCards = Array.from(document.querySelectorAll('.fc-dish-card'));
                 if (!dishCards.length) return;
+
+                if (currentSort === 'default') {
+                    originalDishOrder.forEach(card => dishesGrid.appendChild(card));
+                    if (noSearchResults) dishesGrid.appendChild(noSearchResults);
+                    return;
+                }
 
                 dishCards.sort((a, b) => {
                     const priceA = parseFloat(a.getAttribute('data-price') || '0');
                     const priceB = parseFloat(b.getAttribute('data-price') || '0');
+                    const ratingA = parseFloat(a.getAttribute('data-rating') || '0');
+                    const ratingB = parseFloat(b.getAttribute('data-rating') || '0');
                     const nameA = a.getAttribute('data-dish-name') || '';
                     const nameB = b.getAttribute('data-dish-name') || '';
 
                     if (currentSort === 'price-asc') return priceA - priceB;
                     if (currentSort === 'price-desc') return priceB - priceA;
+                    if (currentSort === 'rating-desc') return ratingB - ratingA;
                     if (currentSort === 'name-asc') return nameA.localeCompare(nameB);
                     return 0;
                 });
