@@ -32,7 +32,7 @@ public class CartItemDAOImpl implements CartItemDAO {
     public List<CartItem> findByCartId(Integer cartId) {
         List<CartItem> items = new ArrayList<>();
         // Join with food_items and restaurants to get transient UI data easily safely
-        String sql = "SELECT ci.*, f.name as food_name, f.image as food_image, f.restaurant_id, r.restaurant_name " +
+        String sql = "SELECT ci.*, f.name as food_name, f.image as food_image, f.price as food_price, f.restaurant_id, r.restaurant_name " +
                      "FROM cart_items ci " +
                      "JOIN food_items f ON ci.food_id = f.id " +
                      "JOIN restaurants r ON f.restaurant_id = r.id " +
@@ -45,6 +45,8 @@ public class CartItemDAOImpl implements CartItemDAO {
                     CartItem item = mapRowToCartItem(rs);
                     item.setFoodName(rs.getString("food_name"));
                     item.setFoodImage(rs.getString("food_image"));
+                    // Always show and charge the current menu price, not a stale cart snapshot.
+                    item.setPrice(rs.getBigDecimal("food_price"));
                     item.setRestaurantId(rs.getInt("restaurant_id"));
                     item.setRestaurantName(rs.getString("restaurant_name"));
                     items.add(item);

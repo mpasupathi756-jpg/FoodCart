@@ -74,8 +74,11 @@ public class FoodItemServiceImpl implements FoodItemService {
     }
     
     private void validateFoodItem(FoodItem f) {
-        if (f.getName() == null || f.getName().trim().isEmpty()) {
+        if (f.getName() == null || f.getName().trim().isEmpty() || f.getName().length() > 100 || containsMarkup(f.getName())) {
             throw new FoodCartException("Food name is required.");
+        }
+        if (containsMarkup(f.getDescription()) || containsMarkup(f.getImage())) {
+            throw new FoodCartException("Text fields cannot contain HTML markup.");
         }
         if (f.getPrice() == null || f.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
             throw new FoodCartException("Price must be greater than zero.");
@@ -86,5 +89,9 @@ public class FoodItemServiceImpl implements FoodItemService {
         if (f.getRestaurantId() == null || f.getRestaurantId() <= 0) {
             throw new FoodCartException("Restaurant ownership cannot be verified.");
         }
+    }
+
+    private boolean containsMarkup(String value) {
+        return value != null && (value.contains("<") || value.contains(">"));
     }
 }

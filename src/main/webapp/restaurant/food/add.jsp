@@ -44,7 +44,7 @@
             <label>Description</label>
             <textarea name="description" rows="3"></textarea>
             
-            <label>Price ($) *</label>
+            <label>Price (₹) *</label>
             <input type="number" step="0.01" min="0.01" name="price" required>
             
             <label>Category *</label>

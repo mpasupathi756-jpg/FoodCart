@@ -15,5 +15,8 @@ public interface CartService {
     void clearCart(Integer userId);
     List<CartItem> getCartItems(Integer userId);
     BigDecimal calculateSubtotal(List<CartItem> items);
+    BigDecimal calculateDeliveryFee(List<CartItem> items);
+    BigDecimal calculateTax(List<CartItem> items);
+    BigDecimal calculateDiscount(List<CartItem> items);
     BigDecimal calculateTotal(List<CartItem> items);
 }

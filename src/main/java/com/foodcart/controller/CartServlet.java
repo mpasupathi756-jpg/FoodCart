@@ -55,6 +55,9 @@ public class CartServlet extends HttpServlet {
         if ("/customer/cart".equals(path)) {
             List<CartItem> items = cartService.getCartItems(userId);
             BigDecimal subtotal = cartService.calculateSubtotal(items);
+            request.setAttribute("deliveryFee", cartService.calculateDeliveryFee(items));
+            request.setAttribute("tax", cartService.calculateTax(items));
+            request.setAttribute("discount", cartService.calculateDiscount(items));
             BigDecimal total = cartService.calculateTotal(items);
             
             request.setAttribute("cartItems", items);

@@ -11,7 +11,10 @@ import com.foodcart.dao.impl.CartItemDAOImpl;
 import com.foodcart.dao.FoodItemDAO;
 import com.foodcart.dao.impl.FoodItemDAOImpl;
 import com.foodcart.model.*;
+import com.foodcart.model.enums.OrderStatus;
 import com.foodcart.service.OrderService;
+import com.foodcart.service.CartService;
+import com.foodcart.service.impl.CartServiceImpl;
 import com.foodcart.exception.FoodCartException;
 import com.foodcart.util.DBConnection;
 
@@ -20,6 +23,7 @@ import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class OrderServiceImpl implements OrderService {
 
@@ -28,10 +32,25 @@ public class OrderServiceImpl implements OrderService {
     private final CartDAO cartDAO = new CartDAOImpl();
     private final CartItemDAO cartItemDAO = new CartItemDAOImpl();
     private final FoodItemDAO foodItemDAO = new FoodItemDAOImpl();
+    private final CartService cartService = new CartServiceImpl();
+    private static final ConcurrentHashMap<Integer, Object> CHECKOUT_LOCKS = new ConcurrentHashMap<>();
 
     @Override
     public Order placeOrder(Integer userId, String deliveryAddress, String phone) {
-        if (deliveryAddress == null || deliveryAddress.trim().isEmpty() || phone == null || phone.trim().isEmpty()) {
+        Object lock = CHECKOUT_LOCKS.computeIfAbsent(userId, ignored -> new Object());
+        synchronized (lock) {
+            try {
+                return placeOrderLocked(userId, deliveryAddress, phone);
+            } finally {
+                CHECKOUT_LOCKS.remove(userId, lock);
+            }
+        }
+    }
+
+    private Order placeOrderLocked(Integer userId, String deliveryAddress, String phone) {
+        if (deliveryAddress == null || deliveryAddress.trim().isEmpty() || deliveryAddress.length() > 255
+                || deliveryAddress.contains("<") || deliveryAddress.contains(">")
+                || phone == null || !phone.matches("^[0-9]{10}$")) {
             throw new FoodCartException("Delivery address and phone are required.");
         }
 
@@ -44,7 +63,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         Integer restaurantId = cartItems.get(0).getRestaurantId();
-        BigDecimal totalAmount = BigDecimal.ZERO;
+        BigDecimal totalAmount;
 
         for (CartItem item : cartItems) {
             FoodItem food = foodItemDAO.findById(item.getFoodId())
@@ -55,8 +74,8 @@ public class OrderServiceImpl implements OrderService {
             if (item.getQuantity() < 1) {
                 throw new FoodCartException("Invalid quantity for item '" + food.getName() + "'.");
             }
-            totalAmount = totalAmount.add(food.getPrice().multiply(new BigDecimal(item.getQuantity())));
         }
+        totalAmount = cartService.calculateTotal(cartItems);
 
         Order order = new Order();
         order.setUserId(userId);
@@ -94,11 +113,14 @@ public class OrderServiceImpl implements OrderService {
 
             conn.commit(); // Commit Transaction
             return order;
-        } catch (SQLException e) {
+        } catch (Exception e) {
             if (conn != null) {
                 try { conn.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
             }
-            throw new FoodCartException("Failed to place order due to a database error.", e);
+            if (e instanceof FoodCartException foodCartException) {
+                throw foodCartException;
+            }
+            throw new FoodCartException("Failed to place order. No order was created.", e);
         } finally {
             if (conn != null) {
                 try { conn.setAutoCommit(true); conn.close(); } catch (SQLException ex) { ex.printStackTrace(); }
@@ -121,7 +143,41 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<OrderItem> getOrderItems(Integer orderId) {
+    public List<OrderItem> getOrderItems(Integer userId, Integer orderId) {
+        getOrderDetails(userId, orderId).orElseThrow(() -> new FoodCartException("Order not found."));
         return orderItemDAO.findByOrderId(orderId);
+    }
+
+    @Override
+    public void updateRestaurantOrderStatus(Integer orderId, Integer restaurantId, String status) {
+        try {
+            OrderStatus.valueOf(status);
+        } catch (Exception e) {
+            throw new FoodCartException("Invalid order status.");
+        }
+        Order order = orderDAO.findById(orderId)
+                .orElseThrow(() -> new FoodCartException("Order not found."));
+        if (!restaurantId.equals(order.getRestaurantId())) {
+            throw new FoodCartException("Order not found for this restaurant.");
+        }
+        OrderStatus current = OrderStatus.valueOf(order.getStatus());
+        OrderStatus next = OrderStatus.valueOf(status);
+        boolean cancellationAllowed = next == OrderStatus.CANCELLED
+                && (current == OrderStatus.PLACED || current == OrderStatus.CONFIRMED || current == OrderStatus.PREPARING);
+        boolean forwardProgress = next.ordinal() >= current.ordinal()
+                && current != OrderStatus.CANCELLED && current != OrderStatus.DELIVERED;
+        if (!cancellationAllowed && !forwardProgress) {
+            throw new FoodCartException("Order status cannot move backwards.");
+        }
+        if (!orderDAO.updateStatusByRestaurant(orderId, restaurantId, status)) {
+            throw new FoodCartException("Order not found for this restaurant.");
+        }
+    }
+
+    @Override
+    public void cancelOrder(Integer orderId, Integer userId) {
+        if (!orderDAO.updateStatusByCustomer(orderId, userId, OrderStatus.CANCELLED.name())) {
+            throw new FoodCartException("Only placed or confirmed orders can be cancelled.");
+        }
     }
 }

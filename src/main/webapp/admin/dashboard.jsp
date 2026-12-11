@@ -173,7 +173,7 @@
                     <i class="fa-solid fa-chart-line"></i>
                 </div>
                 <div class="fc-metric-content">
-                    <h4>$<%= totalPlatformGMV %></h4>
+                    <h4>₹<%= totalPlatformGMV %></h4>
                     <p>Gross Marketplace GMV</p>
                 </div>
             </div>
@@ -255,7 +255,7 @@
                             <td><strong><%= rName %></strong></td>
                             <td><%= o.getPhone() %></td>
                             <td><span style="color: var(--muted);"><%= o.getDeliveryAddress() %></span></td>
-                            <td><strong style="color: var(--primary);">$<%= o.getTotalAmount() %></strong></td>
+                            <td><strong style="color: var(--primary);">₹<%= o.getTotalAmount() %></strong></td>
                             <td>
                                 <span class="fc-status-pill status-<%= st.toLowerCase() %>">
                                     <%= st.replace("_", " ") %>

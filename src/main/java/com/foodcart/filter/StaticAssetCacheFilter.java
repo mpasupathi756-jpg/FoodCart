@@ -20,6 +20,10 @@ public class StaticAssetCacheFilter implements Filter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         if (request instanceof HttpServletRequest httpRequest && response instanceof HttpServletResponse httpResponse) {
+            httpResponse.setHeader("X-Content-Type-Options", "nosniff");
+            httpResponse.setHeader("X-Frame-Options", "SAMEORIGIN");
+            httpResponse.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+            httpResponse.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
             String path = httpRequest.getRequestURI().substring(httpRequest.getContextPath().length());
             if (path.startsWith("/css/") || path.startsWith("/js/") || path.startsWith("/images/")
                     || path.equals("/manifest.json") || path.equals("/favicon.ico")) {

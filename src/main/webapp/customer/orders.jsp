@@ -90,7 +90,7 @@
                                 <td style="padding: 18px 20px; font-weight: 800; color: var(--slate-900);">#<%= o.getId() %></td>
                                 <td style="padding: 18px 20px; color: var(--slate-700); font-weight: 600;"><%= o.getRestaurantName() != null ? o.getRestaurantName() : "Spice Hub" %></td>
                                 <td style="padding: 18px 20px; color: var(--slate-500);"><%= o.getCreatedAt() %></td>
-                                <td style="padding: 18px 20px; font-weight: 800; color: var(--brand-primary);">$<%= o.getTotalAmount() %></td>
+                                <td style="padding: 18px 20px; font-weight: 800; color: var(--brand-primary);">₹<%= o.getTotalAmount() %></td>
                                 <td style="padding: 18px 20px;">
                                     <span style="background: #ECFDF5; color: #065F46; padding: 4px 10px; border-radius: var(--radius-full); font-weight: 700; font-size: 11px;">
                                         <%= o.getStatus() %>
@@ -100,6 +100,12 @@
                                     <a href="${pageContext.request.contextPath}/customer/order-details?id=<%= o.getId() %>" class="fc-btn fc-btn-ghost" style="border: 1px solid var(--border-color); font-size: 12px; padding: 6px 14px;">
                                         View Details
                                     </a>
+                                    <% if ("PLACED".equals(o.getStatus()) || "CONFIRMED".equals(o.getStatus())) { %>
+                                    <form action="${pageContext.request.contextPath}/customer/order-cancel" method="POST" style="display:inline;" onsubmit="return confirm('Cancel this order?');">
+                                        <input type="hidden" name="orderId" value="<%= o.getId() %>">
+                                        <button type="submit" class="fc-btn fc-btn-ghost" style="border: 1px solid #FCA5A5; color: #B91C1C; font-size: 12px; padding: 6px 14px;">Cancel</button>
+                                    </form>
+                                    <% } %>
                                 </td>
                             </tr>
                         <% } %>

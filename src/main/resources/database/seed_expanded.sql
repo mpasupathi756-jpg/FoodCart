@@ -31,11 +31,32 @@ INSERT INTO categories (id, name, description) VALUES
 ON DUPLICATE KEY UPDATE name=VALUES(name), description=VALUES(description);
 
 -- 3. Update Existing Spice Hub Restaurant Image & Info
+INSERT INTO restaurants (id, user_id, restaurant_name, description, address, phone, image, status) VALUES
+(1, (SELECT id FROM users WHERE email='owner@spicehub.com'), 'Spice Hub', 'Authentic North & South Indian Curries, Royal Dum Biryanis & Tandoori', '123 Curry Ave, Indiranagar, Bangalore', '0987654321', 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700&auto=format&fit=crop&q=80', 'ACTIVE')
+ON DUPLICATE KEY UPDATE restaurant_name=VALUES(restaurant_name), description=VALUES(description), address=VALUES(address), phone=VALUES(phone), image=VALUES(image), status=VALUES(status);
+
 UPDATE restaurants 
 SET image = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700&auto=format&fit=crop&q=80',
     description = 'Authentic North & South Indian Curries, Royal Dum Biryanis & Tandoori',
     address = '123 Curry Ave, Indiranagar, Bangalore'
 WHERE id = 1;
+
+-- Restore the five original Spice Hub dishes on fresh demo databases.
+INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
+(1, 1, 1, 'Chicken Tikka Masala', 'Creamy tomato-based chicken curry with tandoori spices', 329.00, 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=500', 1),
+(2, 1, 2, 'Vegetable Samosa', 'Crispy pastry filled with spiced potatoes and peas', 129.00, 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500', 1),
+(3, 1, 1, 'Paneer Tikka Masala', 'Grilled cottage cheese in a rich spiced tomato gravy', 279.00, 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=500', 1),
+(4, 1, 2, 'Garlic Butter Naan', 'Tandoor-baked flatbread brushed with garlic butter and cilantro', 99.00, 'https://images.unsplash.com/photo-1541832676-9b763b0239ab?w=500', 1),
+(5, 1, 4, 'Royal Chicken Biryani', 'Fragrant basmati rice layered with tender chicken and saffron', 349.00, 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=500', 1)
+ON DUPLICATE KEY UPDATE name=VALUES(name), description=VALUES(description), price=VALUES(price), image=VALUES(image), available=VALUES(available);
+
+INSERT INTO nutrition (food_id, calories, protein, carbohydrates, fat, fiber, serving_size) VALUES
+(1, 550, 30.5, 20.0, 35.0, 2.0, '350g'),
+(2, 250, 4.0, 30.0, 12.0, 3.0, '150g (2 pieces)'),
+(3, 490, 24.0, 28.0, 28.0, 5.0, '300g'),
+(4, 280, 7.0, 42.0, 9.0, 2.0, '1 piece (120g)'),
+(5, 680, 32.0, 78.0, 22.0, 4.0, '450g')
+ON DUPLICATE KEY UPDATE calories=VALUES(calories), protein=VALUES(protein), carbohydrates=VALUES(carbohydrates), fat=VALUES(fat), fiber=VALUES(fiber), serving_size=VALUES(serving_size);
 
 -- 4. Insert Additional Partner Restaurants
 INSERT INTO restaurants (id, user_id, restaurant_name, description, address, phone, image, status) VALUES
@@ -61,79 +82,79 @@ UPDATE food_items SET image = 'https://images.unsplash.com/photo-1563379091339-0
 
 -- Spice Hub additional items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(6, 1, 2, 'Garlic Butter Naan', 'Tandoor-baked fluffy flatbread brushed with roasted garlic and fresh cilantro', 3.49, 'https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500', 1),
-(7, 1, 1, 'Dal Makhani Supreme', 'Slow-simmered black lentils with cream, butter, and Kashmiri aromatic spices', 9.99, 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500', 1),
-(8, 1, 2, 'Tandoori Murgh Tikka', 'Charcoal-grilled chicken breast pieces marinated in strained yogurt and tandoori spices', 13.99, 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=500', 1)
+(6, 1, 2, 'Garlic Butter Naan', 'Tandoor-baked fluffy flatbread brushed with roasted garlic and fresh cilantro', 99.00, 'https://images.unsplash.com/photo-1626074353765-517a681e40be?w=500', 1),
+(7, 1, 1, 'Dal Makhani Supreme', 'Slow-simmered black lentils with cream, butter, and Kashmiri aromatic spices', 229.00, 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500', 1),
+(8, 1, 2, 'Tandoori Murgh Tikka', 'Charcoal-grilled chicken breast pieces marinated in strained yogurt and tandoori spices', 329.00, 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- Bella Italia items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(9, 2, 6, 'Margherita D.O.P. Pizza', 'San Marzano tomatoes, fresh buffalo mozzarella, fragrant basil, and extra virgin olive oil', 14.50, 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=500', 1),
-(10, 2, 6, 'Diavola Spicy Pepperoni Pizza', 'Artisan pepperoni, fiery Calabrian chilis, melted mozzarella, and fresh oregano', 16.99, 'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=500', 1),
-(11, 2, 6, 'Truffle Cream Fettuccine', 'Fresh hand-cut egg pasta tossed in black truffle cream with wild sautéed porcini mushrooms', 18.25, 'https://images.unsplash.com/photo-1621996346565-e3d5d6281691?w=500', 1),
-(12, 2, 2, 'Bruschetta al Pomodoro', 'Toasted sourdough ciabatta topped with heirloom diced tomatoes, garlic, and aged balsamic', 6.99, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=500', 1),
-(13, 2, 3, 'Tiramisu Classico', 'Espresso-soaked savoiardi ladyfingers layered with velvety mascarpone and cocoa dust', 7.50, 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500', 1)
+(9, 2, 6, 'Margherita D.O.P. Pizza', 'San Marzano tomatoes, fresh buffalo mozzarella, fragrant basil, and extra virgin olive oil', 499.00, 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=500', 1),
+(10, 2, 6, 'Diavola Spicy Pepperoni Pizza', 'Artisan pepperoni, fiery Calabrian chilis, melted mozzarella, and fresh oregano', 599.00, 'https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=500', 1),
+(11, 2, 6, 'Truffle Cream Fettuccine', 'Fresh hand-cut egg pasta tossed in black truffle cream with wild sautéed porcini mushrooms', 699.00, 'https://images.unsplash.com/photo-1621996346565-e3d5d6281691?w=500', 1),
+(12, 2, 2, 'Bruschetta al Pomodoro', 'Toasted sourdough ciabatta topped with heirloom diced tomatoes, garlic, and aged balsamic', 249.00, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=500', 1),
+(13, 2, 3, 'Tiramisu Classico', 'Espresso-soaked savoiardi ladyfingers layered with velvety mascarpone and cocoa dust', 299.00, 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- Tokyo Express items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(14, 3, 7, 'Signature Chashu Tonkotsu Ramen', '24-hour pork bone broth, tender chashu pork belly, ajitsuke egg, nori, and scallions', 15.99, 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500', 1),
-(15, 3, 7, 'Salmon Avocado Sushi Roll', 'Fresh Atlantic salmon and ripe Hass avocado rolled with toasted sesame seeds and sushi rice (8 pcs)', 12.50, 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500', 1),
-(16, 3, 7, 'Spicy Miso Tofu Ramen', 'Rich vegetarian miso broth, pan-fried organic tofu, sweet corn, bamboo shoots, and chili oil', 13.99, 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=500', 1),
-(17, 3, 2, 'Crispy Pan-Seared Pork Gyoza', 'Handmade Japanese dumplings with minced pork and scallions, served with spicy ponzu dip (6 pcs)', 7.99, 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=500', 1),
-(18, 3, 3, 'Matcha Green Tea Mochi', 'Sweet and chewy rice cakes filled with premium Uji matcha ice cream (3 pcs)', 5.99, 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500', 1)
+(14, 3, 7, 'Signature Chashu Tonkotsu Ramen', '24-hour pork bone broth, tender chashu pork belly, ajitsuke egg, nori, and scallions', 549.00, 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500', 1),
+(15, 3, 7, 'Salmon Avocado Sushi Roll', 'Fresh Atlantic salmon and ripe Hass avocado rolled with toasted sesame seeds and sushi rice (8 pcs)', 499.00, 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500', 1),
+(16, 3, 7, 'Spicy Miso Tofu Ramen', 'Rich vegetarian miso broth, pan-fried organic tofu, sweet corn, bamboo shoots, and chili oil', 449.00, 'https://images.unsplash.com/photo-1552611052-33e04de081de?w=500', 1),
+(17, 3, 2, 'Crispy Pan-Seared Pork Gyoza', 'Handmade Japanese dumplings with minced pork and scallions, served with spicy ponzu dip (6 pcs)', 299.00, 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=500', 1),
+(18, 3, 3, 'Matcha Green Tea Mochi', 'Sweet and chewy rice cakes filled with premium Uji matcha ice cream (3 pcs)', 249.00, 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- The Burger Foundry items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(19, 4, 5, 'Foundry Double Truffle Smash Burger', 'Two smashed Angus beef patties, aged cheddar, black truffle aioli, and caramelized onions on brioche', 13.99, 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500', 1),
-(20, 4, 5, 'Crispy Veg Supreme Burger', 'Golden spiced vegetable & quinoa patty, smashed avocado, crisp lettuce, and chipotle mayo', 11.49, 'https://images.unsplash.com/photo-1520072959219-c595dc870360?w=500', 1),
-(21, 4, 2, 'Loaded Beast Truffle Fries', 'Crispy skin-on potato fries topped with warm melted cheddar, crispy bits, and secret sauce', 6.99, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500', 1),
-(22, 4, 2, 'Crispy Buffalo Chicken Wings', 'Crispy jumbo wings tossed in tangy cayenne pepper glaze, served with creamy blue cheese dip (8 pcs)', 10.99, 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=500', 1),
-(23, 4, 9, 'Salted Caramel Pretzel Shake', 'Creamy vanilla bean custard shake swirled with salted caramel and crushed butter pretzels', 6.49, 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500', 1)
+(19, 4, 5, 'Foundry Double Truffle Smash Burger', 'Two smashed Angus beef patties, aged cheddar, black truffle aioli, and caramelized onions on brioche', 499.00, 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500', 1),
+(20, 4, 5, 'Crispy Veg Supreme Burger', 'Golden spiced vegetable & quinoa patty, smashed avocado, crisp lettuce, and chipotle mayo', 399.00, 'https://images.unsplash.com/photo-1520072959219-c595dc870360?w=500', 1),
+(21, 4, 2, 'Loaded Beast Truffle Fries', 'Crispy skin-on potato fries topped with warm melted cheddar, crispy bits, and secret sauce', 249.00, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500', 1),
+(22, 4, 2, 'Crispy Buffalo Chicken Wings', 'Crispy jumbo wings tossed in tangy cayenne pepper glaze, served with creamy blue cheese dip (8 pcs)', 349.00, 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=500', 1),
+(23, 4, 9, 'Salted Caramel Pretzel Shake', 'Creamy vanilla bean custard shake swirled with salted caramel and crushed butter pretzels', 299.00, 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- Taqueria El Sol items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(24, 5, 8, 'Slow-Cooked Beef Birria Tacos', 'Tender braised shredded beef, melted Oaxaca cheese on grilled corn tortillas with rich savory consommé (3 pcs)', 13.99, 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=500', 1),
-(25, 5, 8, 'Crispy Baja Fish Tacos', 'Beer-battered fresh cod, chipotle lime slaw, avocado slices, and pico de gallo on soft corn tortillas (3 pcs)', 12.99, 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500', 1),
-(26, 5, 8, 'Cheesy Black Bean Quesadilla', 'Crispy griddled flour tortilla stuffed with melted Monterrey Jack, seasoned black beans, and roasted sweet corn', 9.99, 'https://images.unsplash.com/photo-1618040996337-56904b7850b9?w=500', 1),
-(27, 5, 2, 'Fresh House Guacamole & Chips', 'Crushed Hass avocados, fresh lime juice, cilantro, red onion, served with warm house-fried tortilla chips', 6.50, 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=500', 1),
-(28, 5, 3, 'Golden Cinnamon Churros', 'Warm Mexican street-style pastry sticks rolled in cinnamon sugar, served with warm dulce de leche dip', 5.99, 'https://images.unsplash.com/photo-1624300629298-e9de39c13be5?w=500', 1)
+(24, 5, 8, 'Slow-Cooked Beef Birria Tacos', 'Tender braised shredded beef, melted Oaxaca cheese on grilled corn tortillas with rich savory consommé (3 pcs)', 449.00, 'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=500', 1),
+(25, 5, 8, 'Crispy Baja Fish Tacos', 'Beer-battered fresh cod, chipotle lime slaw, avocado slices, and pico de gallo on soft corn tortillas (3 pcs)', 429.00, 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500', 1),
+(26, 5, 8, 'Cheesy Black Bean Quesadilla', 'Crispy griddled flour tortilla stuffed with melted Monterrey Jack, seasoned black beans, and roasted sweet corn', 329.00, 'https://images.unsplash.com/photo-1618040996337-56904b7850b9?w=500', 1),
+(27, 5, 2, 'Fresh House Guacamole & Chips', 'Crushed Hass avocados, fresh lime juice, cilantro, red onion, served with warm house-fried tortilla chips', 249.00, 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=500', 1),
+(28, 5, 3, 'Golden Cinnamon Churros', 'Warm Mexican street-style pastry sticks rolled in cinnamon sugar, served with warm dulce de leche dip', 229.00, 'https://images.unsplash.com/photo-1624300629298-e9de39c13be5?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- Le Petit Croissant items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(29, 6, 3, 'Belgian Dark Chocolate Lava Cake', 'Warm molten chocolate cake with a rich liquid truffle core, served with vanilla chantilly cream', 8.50, 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500', 1),
-(30, 6, 3, 'New York Baked Cheesecake', 'Silky baked cream cheese cake on a golden buttery graham cracker crust with strawberry coulis', 7.99, 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500', 1),
-(31, 6, 2, 'Golden Almond Butter Croissant', 'Flaky multi-layered French croissant filled and topped with toasted almond cream and sliced almonds', 4.99, 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500', 1),
-(32, 6, 9, 'Iced Vanilla Caramel Cold Brew', '16-hour steeped Arabica cold brew poured over milk with Madagascar vanilla and sea salt caramel drizzle', 5.50, 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=500', 1)
+(29, 6, 3, 'Belgian Dark Chocolate Lava Cake', 'Warm molten chocolate cake with a rich liquid truffle core, served with vanilla chantilly cream', 299.00, 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500', 1),
+(30, 6, 3, 'New York Baked Cheesecake', 'Silky baked cream cheese cake on a golden buttery graham cracker crust with strawberry coulis', 299.00, 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500', 1),
+(31, 6, 2, 'Golden Almond Butter Croissant', 'Flaky multi-layered French croissant filled and topped with toasted almond cream and sliced almonds', 199.00, 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500', 1),
+(32, 6, 9, 'Iced Vanilla Caramel Cold Brew', '16-hour steeped Arabica cold brew poured over milk with Madagascar vanilla and sea salt caramel drizzle', 249.00, 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- Coastal Curry House items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(33, 7, 4, 'Malabar Fish Biryani', 'Fragrant basmati rice layered with coastal spices, tender fish and fried onions', 14.99, 'https://images.unsplash.com/photo-1631515242808-497c3fbd3972?w=500', 1),
-(34, 7, 1, 'Coconut Chicken Curry', 'Slow-cooked chicken in a silky coconut gravy with curry leaves and roasted spices', 12.49, 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=500', 1)
+(33, 7, 4, 'Malabar Fish Biryani', 'Fragrant basmati rice layered with coastal spices, tender fish and fried onions', 499.00, 'https://images.unsplash.com/photo-1631515242808-497c3fbd3972?w=500', 1),
+(34, 7, 1, 'Coconut Chicken Curry', 'Slow-cooked chicken in a silky coconut gravy with curry leaves and roasted spices', 399.00, 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- Green Bowl Co. items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(35, 8, 1, 'Rainbow Harvest Bowl', 'Quinoa, roasted vegetables, avocado, chickpeas and lemon tahini dressing', 11.99, 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500', 1),
-(36, 8, 2, 'Paneer Tikka Grain Bowl', 'Charred paneer, brown rice, greens, pickled onions and mint yogurt', 12.99, 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500', 1)
+(35, 8, 1, 'Rainbow Harvest Bowl', 'Quinoa, roasted vegetables, avocado, chickpeas and lemon tahini dressing', 399.00, 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500', 1),
+(36, 8, 2, 'Paneer Tikka Grain Bowl', 'Charred paneer, brown rice, greens, pickled onions and mint yogurt', 429.00, 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- Seoul Street Kitchen items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(37, 9, 7, 'Korean Gochujang Chicken', 'Crispy chicken glazed with sweet-spicy gochujang, sesame and scallions', 13.49, 'https://images.unsplash.com/photo-1562967916-eb82221dfb92?w=500', 1),
-(38, 9, 2, 'Kimchi Sesame Dumplings', 'Pan-seared dumplings filled with kimchi, vegetables and toasted sesame', 8.49, 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=500', 1)
+(37, 9, 7, 'Korean Gochujang Chicken', 'Crispy chicken glazed with sweet-spicy gochujang, sesame and scallions', 449.00, 'https://images.unsplash.com/photo-1562967916-eb82221dfb92?w=500', 1),
+(38, 9, 2, 'Kimchi Sesame Dumplings', 'Pan-seared dumplings filled with kimchi, vegetables and toasted sesame', 299.00, 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- Brew & Brunch Club items
 INSERT INTO food_items (id, restaurant_id, category_id, name, description, price, image, available) VALUES
-(39, 10, 1, 'South Indian Breakfast Plate', 'Crisp dosa, soft idli, vada, sambar and three house chutneys', 9.49, 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500', 1),
-(40, 10, 1, 'Avocado Sourdough Toast', 'Creamy avocado, cherry tomatoes, chili flakes and poached egg on toasted sourdough', 10.99, 'https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=500', 1),
-(41, 10, 9, 'South Indian Filter Coffee', 'Bold freshly brewed coffee with steamed milk and jaggery sweetness', 3.99, 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500', 1),
-(42, 10, 9, 'Berry Yogurt Smoothie', 'Chilled berries, Greek yogurt, banana and a touch of honey', 6.99, 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=500', 1)
+(39, 10, 1, 'South Indian Breakfast Plate', 'Crisp dosa, soft idli, vada, sambar and three house chutneys', 299.00, 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500', 1),
+(40, 10, 1, 'Avocado Sourdough Toast', 'Creamy avocado, cherry tomatoes, chili flakes and poached egg on toasted sourdough', 349.00, 'https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=500', 1),
+(41, 10, 9, 'South Indian Filter Coffee', 'Bold freshly brewed coffee with steamed milk and jaggery sweetness', 99.00, 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500', 1),
+(42, 10, 9, 'Berry Yogurt Smoothie', 'Chilled berries, Greek yogurt, banana and a touch of honey', 249.00, 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=500', 1)
 ON DUPLICATE KEY UPDATE name=VALUES(name), price=VALUES(price), image=VALUES(image);
 
 -- 7. Seed Nutrition Records for All New Food Items

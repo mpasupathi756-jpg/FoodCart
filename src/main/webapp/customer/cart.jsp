@@ -5,7 +5,15 @@
 <%
     List<CartItem> cartItems = (List<CartItem>) request.getAttribute("cartItems");
     BigDecimal subtotal = (BigDecimal) request.getAttribute("subtotal");
+    BigDecimal deliveryFee = (BigDecimal) request.getAttribute("deliveryFee");
+    BigDecimal tax = (BigDecimal) request.getAttribute("tax");
+    BigDecimal discount = (BigDecimal) request.getAttribute("discount");
     BigDecimal total = (BigDecimal) request.getAttribute("total");
+    if (subtotal == null) subtotal = BigDecimal.ZERO;
+    if (deliveryFee == null) deliveryFee = BigDecimal.ZERO;
+    if (tax == null) tax = BigDecimal.ZERO;
+    if (discount == null) discount = BigDecimal.ZERO;
+    if (total == null) total = BigDecimal.ZERO;
     int cartCount = cartItems != null ? cartItems.stream().mapToInt(CartItem::getQuantity).sum() : 0;
 %>
 <!DOCTYPE html>
@@ -112,7 +120,7 @@
                             <div style="flex: 1;">
                                 <h3 style="font-size: 16px; font-weight: 700; color: var(--slate-900); margin-bottom: 4px;"><%= item.getFoodName() %></h3>
                                 <div style="font-size: 13px; color: var(--slate-500); margin-bottom: 4px;">From: <%= item.getRestaurantName() != null ? item.getRestaurantName() : "Spice Hub" %></div>
-                                <div style="font-size: 14px; font-weight: 700; color: var(--brand-primary);">$<%= item.getPrice() %> each</div>
+                                <div style="font-size: 14px; font-weight: 700; color: var(--brand-primary);">₹<%= item.getPrice() %> each</div>
                             </div>
 
                             <!-- Quantity Adjuster Controls -->
@@ -131,7 +139,7 @@
                             </div>
 
                             <div style="font-size: 16px; font-weight: 800; color: var(--slate-900); min-width: 70px; text-align: right;">
-                                $<%= item.getItemSubtotal() %>
+                                ₹<%= item.getItemSubtotal() %>
                             </div>
 
                             <form action="${pageContext.request.contextPath}/customer/cart/remove" method="POST" style="margin: 0;">
@@ -150,24 +158,31 @@
                     
                     <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; color: var(--slate-600);">
                         <span>Item Subtotal</span>
-                        <span style="font-weight: 700; color: var(--slate-900);">$<%= subtotal %></span>
+                        <span style="font-weight: 700; color: var(--slate-900);">₹<%= subtotal %></span>
                     </div>
                     
                     <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; color: var(--slate-600);">
                         <span>Delivery Fee</span>
-                        <span style="color: var(--veg-color); font-weight: 700;">FREE</span>
+                        <span style="font-weight: 700; color: var(--slate-900);">₹<%= deliveryFee %></span>
                     </div>
 
                     <div style="display: flex; justify-content: space-between; margin-bottom: 18px; font-size: 14px; color: var(--slate-600);">
-                        <span>Platform & Taxes</span>
-                        <span style="font-weight: 700; color: var(--slate-900);">$0.00</span>
+                        <span>Platform & Taxes (5%)</span>
+                        <span style="font-weight: 700; color: var(--slate-900);">₹<%= tax %></span>
                     </div>
+
+                    <% if (discount.compareTo(BigDecimal.ZERO) > 0) { %>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 18px; font-size: 14px; color: var(--veg-color);">
+                        <span>Festival Discount</span>
+                        <span style="font-weight: 700;">-₹<%= discount %></span>
+                    </div>
+                    <% } %>
 
                     <div style="height: 1px; background: var(--border-color); margin: 18px 0;"></div>
 
                     <div style="display: flex; justify-content: space-between; margin-bottom: 24px; font-size: 18px; font-weight: 800; color: var(--slate-900);">
                         <span>To Pay</span>
-                        <span style="color: var(--brand-primary); font-size: 22px;">$<%= total %></span>
+                        <span style="color: var(--brand-primary); font-size: 22px;">₹<%= total %></span>
                     </div>
 
                     <a href="${pageContext.request.contextPath}/customer/checkout" class="fc-btn fc-btn-primary" style="width: 100%; justify-content: center; padding: 14px; font-size: 16px; margin-bottom: 12px;">

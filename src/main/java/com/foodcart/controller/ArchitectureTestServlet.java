@@ -22,6 +22,11 @@ public class ArchitectureTestServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        var session = request.getSession(false);
+        if (session == null || !"ADMIN".equals(session.getAttribute("role"))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
         response.setContentType("text/html");
         PrintWriter out = response.getWriter();
         
@@ -33,14 +38,13 @@ public class ArchitectureTestServlet extends HttpServlet {
             out.println("<p style='color:green;'>SUCCESS: Service and DAO layer working. Found " + items.size() + " food items.</p>");
             out.println("<ul>");
             for (FoodItem item : items) {
-                out.println("<li>" + item.getName() + " - $" + item.getPrice() + "</li>");
+                out.println("<li>" + item.getName() + " - ₹" + item.getPrice() + "</li>");
             }
             out.println("</ul>");
         } catch (FoodCartException e) {
-            out.println("<p style='color:red;'>FAILED: Business exception: " + e.getMessage() + "</p>");
+            out.println("<p style='color:red;'>FAILED: Database or business operation failed.</p>");
         } catch (Exception e) {
-            out.println("<p style='color:red;'>FAILED: " + e.getMessage() + "</p>");
-            e.printStackTrace(out);
+            out.println("<p style='color:red;'>FAILED: Architecture check could not complete.</p>");
         }
         
         out.println("<br><a href='home'>Go to Home Servlet</a>");

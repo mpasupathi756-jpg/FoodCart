@@ -80,6 +80,30 @@ public class OrderDAOImpl implements OrderDAO {
         return orders;
     }
 
+    @Override
+    public boolean updateStatusByRestaurant(Integer orderId, Integer restaurantId, String status) {
+        return updateStatus("UPDATE orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND restaurant_id = ?",
+                orderId, restaurantId, status);
+    }
+
+    @Override
+    public boolean updateStatusByCustomer(Integer orderId, Integer userId, String status) {
+        return updateStatus("UPDATE orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ? AND status IN ('PLACED', 'CONFIRMED')",
+                orderId, userId, status);
+    }
+
+    private boolean updateStatus(String sql, Integer orderId, Integer ownerId, String status) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, status);
+            stmt.setInt(2, orderId);
+            stmt.setInt(3, ownerId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new FoodCartException("Error updating order status", e);
+        }
+    }
+
     private Order mapRowToOrder(ResultSet rs) throws SQLException {
         Order o = new Order();
         o.setId(rs.getInt("id"));

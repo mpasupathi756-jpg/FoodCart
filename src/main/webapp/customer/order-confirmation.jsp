@@ -52,7 +52,7 @@
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px;">
                     <span style="color: var(--slate-500);">Amount Paid / COD:</span>
-                    <strong style="color: var(--brand-primary); font-size: 16px;">$<%= order.getTotalAmount() %></strong>
+                    <strong style="color: var(--brand-primary); font-size: 16px;">₹<%= order.getTotalAmount() %></strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px;">
                     <span style="color: var(--slate-500);">Status:</span>

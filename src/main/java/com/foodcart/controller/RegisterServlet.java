@@ -49,7 +49,7 @@ public class RegisterServlet extends HttpServlet {
             user.setPhone(phone);
             user.setPassword(password);
             
-            UserRole role = UserRole.valueOf(roleStr);
+            UserRole role = roleStr == null ? UserRole.CUSTOMER : UserRole.valueOf(roleStr.toUpperCase());
             if (role == UserRole.ADMIN) {
                 throw new FoodCartException("Invalid role selected.");
             }

@@ -138,15 +138,41 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public BigDecimal calculateSubtotal(List<CartItem> items) {
+        if (items == null || items.isEmpty()) return BigDecimal.ZERO;
         return items.stream()
             .map(CartItem::getItemSubtotal)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override
+    public BigDecimal calculateDeliveryFee(List<CartItem> items) {
+        BigDecimal subtotal = calculateSubtotal(items);
+        return subtotal.compareTo(new BigDecimal("499.00")) >= 0
+            ? BigDecimal.ZERO
+            : new BigDecimal("40.00");
+    }
+
+    @Override
+    public BigDecimal calculateTax(List<CartItem> items) {
+        return calculateSubtotal(items).multiply(new BigDecimal("0.05"))
+            .setScale(2, java.math.RoundingMode.HALF_UP);
+    }
+
+    @Override
+    public BigDecimal calculateDiscount(List<CartItem> items) {
+        return calculateSubtotal(items).compareTo(new BigDecimal("999.00")) >= 0
+            ? new BigDecimal("50.00")
+            : BigDecimal.ZERO;
+    }
+
+    @Override
     public BigDecimal calculateTotal(List<CartItem> items) {
-        // Delivery and Taxes are placeholder for now, so total = subtotal
-        return calculateSubtotal(items);
+        return calculateSubtotal(items)
+            .add(calculateDeliveryFee(items))
+            .add(calculateTax(items))
+            .subtract(calculateDiscount(items))
+            .max(BigDecimal.ZERO)
+            .setScale(2, java.math.RoundingMode.HALF_UP);
     }
 
     private Cart getCartVerified(Integer userId) {

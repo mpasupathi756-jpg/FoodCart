@@ -154,6 +154,10 @@ public class DatabaseInitializer {
         // Seed Customer user
         seedUser(conn, "Demo Customer", "customer@example.com", "customer123", "5551234567", "CUSTOMER");
 
+        // Seed the original demo restaurant owner used by the public quick-login button.
+        // The expanded catalog below depends on this owner's restaurant being present.
+        seedUser(conn, "Restaurant Owner", "owner@spicehub.com", "owner123", "0987654321", "RESTAURANT");
+
         // Apply expanded seed script if available
         InputStream expandedIn = DatabaseInitializer.class.getClassLoader().getResourceAsStream("database/seed_expanded.sql");
         if (expandedIn != null) {

@@ -148,7 +148,7 @@
                 </div>
                 <div class="fc-metric-content">
                     <h4><%= cartCount %> items</h4>
-                    <p>Active Cart ($<%= cartSubtotal %>)</p>
+                    <p>Active Cart (₹<%= cartSubtotal %>)</p>
                 </div>
             </div>
 
@@ -223,7 +223,7 @@
 
                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border-light); padding-top: 14px; margin-top: 12px; flex-wrap: wrap; gap: 8px;">
                     <span>📍 Delivered to: <strong><%= latestOrder.getDeliveryAddress() %></strong></span>
-                    <span>Total Paid: <strong style="color: var(--primary); font-size: 15px;">$<%= latestOrder.getTotalAmount() %></strong></span>
+                    <span>Total Paid: <strong style="color: var(--primary); font-size: 15px;">₹<%= latestOrder.getTotalAmount() %></strong></span>
                     <a href="${pageContext.request.contextPath}/customer/order-details?id=<%= latestOrder.getId() %>" style="color: var(--primary); font-weight: 700;">
                         View Receipt & Invoice →
                     </a>
@@ -262,7 +262,7 @@
                             <td><strong>#FC-<%= o.getId() %></strong></td>
                             <td><%= rName %></td>
                             <td><span style="color: var(--muted);"><%= o.getDeliveryAddress() %></span></td>
-                            <td><strong style="color: var(--primary);">$<%= o.getTotalAmount() %></strong></td>
+                            <td><strong style="color: var(--primary);">₹<%= o.getTotalAmount() %></strong></td>
                             <td>
                                 <span class="fc-status-pill status-<%= statusStr.toLowerCase() %>">
                                     <%= statusStr.replace("_", " ") %>

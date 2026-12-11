@@ -62,8 +62,7 @@ public class LoginServlet extends HttpServlet {
                 request.getRequestDispatcher("/login.jsp").forward(request, response);
             }
         } catch (Exception e) {
-            e.printStackTrace();
-            request.setAttribute("error", "An unexpected error occurred: " + e.getMessage());
+            request.setAttribute("error", "Unable to sign in right now. Please try again.");
             request.getRequestDispatcher("/login.jsp").forward(request, response);
         }
     }

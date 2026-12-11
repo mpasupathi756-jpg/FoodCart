@@ -11,4 +11,6 @@ public interface OrderDAO {
     Optional<Order> findById(Integer orderId);
     List<Order> findByUserId(Integer userId);
     List<Order> findByRestaurantId(Integer restaurantId);
+    boolean updateStatusByRestaurant(Integer orderId, Integer restaurantId, String status);
+    boolean updateStatusByCustomer(Integer orderId, Integer userId, String status);
 }

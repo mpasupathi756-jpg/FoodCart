@@ -4,7 +4,13 @@
 <%@ page import="java.math.BigDecimal" %>
 <%
     List<CartItem> cartItems = (List<CartItem>) request.getAttribute("cartItems");
+    BigDecimal deliveryFee = (BigDecimal) request.getAttribute("deliveryFee");
+    BigDecimal tax = (BigDecimal) request.getAttribute("tax");
+    BigDecimal discount = (BigDecimal) request.getAttribute("discount");
     BigDecimal total = (BigDecimal) request.getAttribute("total");
+    if (deliveryFee == null) deliveryFee = BigDecimal.ZERO;
+    if (tax == null) tax = BigDecimal.ZERO;
+    if (discount == null) discount = BigDecimal.ZERO;
     String name = (String) session.getAttribute("userName");
     String error = (String) request.getAttribute("error");
 %>
@@ -106,7 +112,7 @@
                     </div>
 
                     <button type="submit" id="placeOrderBtn" class="fc-btn-submit" style="font-size: 16px; padding: 14px;">
-                        <i class="fa-solid fa-lock"></i> Place Order ($<%= total != null ? total : "0.00" %>)
+                        <i class="fa-solid fa-lock"></i> Place Order (₹<%= total != null ? total : "0.00" %>)
                     </button>
                 </form>
             </div>
@@ -119,22 +125,34 @@
                     <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--slate-100); font-size: 14px;">
                         <div>
                             <strong style="color: var(--slate-800);"><%= item.getFoodName() %></strong>
-                            <div style="color: var(--slate-500); font-size: 12px;">Qty: <%= item.getQuantity() %> x $<%= item.getPrice() %></div>
+                            <div style="color: var(--slate-500); font-size: 12px;">Qty: <%= item.getQuantity() %> x ₹<%= item.getPrice() %></div>
                         </div>
-                        <div style="font-weight: 700; color: var(--slate-900);">$<%= item.getItemSubtotal() %></div>
+                        <div style="font-weight: 700; color: var(--slate-900);">₹<%= item.getItemSubtotal() %></div>
                     </div>
                 <% } } %>
 
                 <div style="display: flex; justify-content: space-between; margin-top: 18px; margin-bottom: 8px; font-size: 14px; color: var(--slate-600);">
                     <span>Delivery Fee</span>
-                    <span style="color: var(--veg-color); font-weight: 700;">FREE</span>
+                    <span style="font-weight: 700; color: var(--slate-900);">₹<%= deliveryFee %></span>
                 </div>
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: var(--slate-600);">
+                    <span>Platform & Taxes (5%)</span>
+                    <span style="font-weight: 700; color: var(--slate-900);">₹<%= tax %></span>
+                </div>
+
+                <% if (discount.compareTo(BigDecimal.ZERO) > 0) { %>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; color: var(--veg-color);">
+                    <span>Festival Discount</span>
+                    <span style="font-weight: 700;">-₹<%= discount %></span>
+                </div>
+                <% } %>
 
                 <div style="height: 1px; background: var(--border-color); margin: 16px 0;"></div>
 
                 <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; color: var(--slate-900);">
                     <span>Total Amount</span>
-                    <span style="color: var(--brand-primary); font-size: 22px;">$<%= total != null ? total : "0.00" %></span>
+                    <span style="color: var(--brand-primary); font-size: 22px;">₹<%= total != null ? total : "0.00" %></span>
                 </div>
             </div>
 

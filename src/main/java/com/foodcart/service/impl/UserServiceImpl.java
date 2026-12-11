@@ -9,6 +9,7 @@ import com.foodcart.util.PasswordUtil;
 import com.foodcart.exception.FoodCartException;
 
 import java.util.Optional;
+import java.util.Locale;
 
 public class UserServiceImpl implements UserService {
 
@@ -25,12 +26,16 @@ public class UserServiceImpl implements UserService {
     @Override
     public User registerUser(User user) {
         // Validation
-        if (user.getName() == null || user.getName().trim().isEmpty()) {
+        if (user.getName() == null || user.getName().trim().isEmpty() || user.getName().length() > 100 || containsMarkup(user.getName())) {
             throw new FoodCartException("Name cannot be empty.");
         }
         if (user.getEmail() == null || !user.getEmail().matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
             throw new FoodCartException("Invalid email format.");
         }
+        if (user.getPhone() == null || !user.getPhone().matches("^[0-9]{10}$")) {
+            throw new FoodCartException("Phone must contain exactly 10 digits.");
+        }
+        user.setEmail(user.getEmail().trim().toLowerCase(Locale.ROOT));
         if (user.getPassword() == null || user.getPassword().length() < 6) {
             throw new FoodCartException("Password must be at least 6 characters.");
         }
@@ -72,5 +77,9 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean emailExists(String email) {
         return userDAO.emailExists(email);
+    }
+
+    private boolean containsMarkup(String value) {
+        return value != null && (value.contains("<") || value.contains(">"));
     }
 }

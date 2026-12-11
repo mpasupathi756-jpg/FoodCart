@@ -50,7 +50,7 @@
             <label>Description</label>
             <textarea name="description" rows="3"><%= food.getDescription() != null ? food.getDescription() : "" %></textarea>
             
-            <label>Price ($) *</label>
+            <label>Price (₹) *</label>
             <input type="number" step="0.01" min="0.01" name="price" value="<%= food.getPrice() %>" required>
             
             <label>Category *</label>

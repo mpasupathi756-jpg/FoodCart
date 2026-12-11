@@ -53,14 +53,21 @@ public class RestaurantServiceImpl implements RestaurantService {
     }
     
     private void validateRestaurant(Restaurant r) {
-        if (r.getRestaurantName() == null || r.getRestaurantName().trim().isEmpty()) {
+        if (r.getRestaurantName() == null || r.getRestaurantName().trim().isEmpty() || r.getRestaurantName().length() > 150 || containsMarkup(r.getRestaurantName())) {
             throw new FoodCartException("Restaurant name is required.");
         }
-        if (r.getAddress() == null || r.getAddress().trim().isEmpty()) {
+        if (r.getAddress() == null || r.getAddress().trim().isEmpty() || r.getAddress().length() > 255 || containsMarkup(r.getAddress())) {
             throw new FoodCartException("Restaurant address is required.");
         }
-        if (r.getPhone() == null || r.getPhone().trim().isEmpty()) {
-            throw new FoodCartException("Phone number is required.");
+        if (r.getPhone() == null || !r.getPhone().matches("^[0-9]{10}$")) {
+            throw new FoodCartException("Phone must contain exactly 10 digits.");
         }
+        if (containsMarkup(r.getDescription()) || containsMarkup(r.getImage())) {
+            throw new FoodCartException("Text fields cannot contain HTML markup.");
+        }
+    }
+
+    private boolean containsMarkup(String value) {
+        return value != null && (value.contains("<") || value.contains(">"));
     }
 }

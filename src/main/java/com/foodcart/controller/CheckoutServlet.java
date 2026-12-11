@@ -55,8 +55,11 @@ public class CheckoutServlet extends HttpServlet {
             }
             
             BigDecimal subtotal = cartService.calculateSubtotal(items);
+            request.setAttribute("deliveryFee", cartService.calculateDeliveryFee(items));
+            request.setAttribute("tax", cartService.calculateTax(items));
+            request.setAttribute("discount", cartService.calculateDiscount(items));
             request.setAttribute("cartItems", items);
-            request.setAttribute("total", subtotal); // total = subtotal for now
+            request.setAttribute("total", cartService.calculateTotal(items));
             
             request.getRequestDispatcher("/customer/checkout.jsp").forward(request, response);
         } catch (Exception e) {

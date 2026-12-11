@@ -63,7 +63,7 @@
                     for(FoodItem f : foods) { %>
                     <tr>
                         <td><%= f.getName() %></td>
-                        <td>$<%= f.getPrice() %></td>
+                        <td>₹<%= f.getPrice() %></td>
                         <td><%= f.getAvailable() ? "Yes" : "No" %></td>
                         <td>
                             <a href="${pageContext.request.contextPath}/restaurant/food/edit?id=<%= f.getId() %>" class="btn btn-edit">Edit</a>

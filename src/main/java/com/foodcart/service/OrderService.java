@@ -9,5 +9,7 @@ public interface OrderService {
     Order placeOrder(Integer userId, String deliveryAddress, String phone);
     List<Order> getCustomerOrders(Integer userId);
     Optional<Order> getOrderDetails(Integer userId, Integer orderId);
-    List<OrderItem> getOrderItems(Integer orderId);
+    List<OrderItem> getOrderItems(Integer userId, Integer orderId);
+    void updateRestaurantOrderStatus(Integer orderId, Integer restaurantId, String status);
+    void cancelOrder(Integer orderId, Integer userId);
 }

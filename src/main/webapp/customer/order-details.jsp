@@ -95,9 +95,9 @@
                                 <td style="padding: 16px 18px; font-weight: 700; color: var(--slate-900);">
                                     <%= item.getFoodName() %>
                                 </td>
-                                <td style="padding: 16px 18px; color: var(--slate-600);">$<%= item.getPrice() %></td>
+                                <td style="padding: 16px 18px; color: var(--slate-600);">₹<%= item.getPrice() %></td>
                                 <td style="padding: 16px 18px; text-align: center; font-weight: 600;"><%= item.getQuantity() %></td>
-                                <td style="padding: 16px 18px; text-align: right; font-weight: 800; color: var(--slate-900);">$<%= item.getSubtotal() %></td>
+                                <td style="padding: 16px 18px; text-align: right; font-weight: 800; color: var(--slate-900);">₹<%= item.getSubtotal() %></td>
                             </tr>
                         <% } } %>
                     </tbody>
@@ -106,7 +106,7 @@
 
             <div style="display: flex; justify-content: flex-end; align-items: center; gap: 18px; font-size: 18px; font-weight: 800;">
                 <span style="color: var(--slate-600);">Total Amount:</span>
-                <span style="color: var(--brand-primary); font-size: 24px;">$<%= order.getTotalAmount() %></span>
+                <span style="color: var(--brand-primary); font-size: 24px;">₹<%= order.getTotalAmount() %></span>
             </div>
         </div>
     </div>

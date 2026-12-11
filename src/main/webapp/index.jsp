@@ -263,9 +263,9 @@
                 <!-- Working Pricing Filtration -->
                 <select class="fc-select-sort" id="priceRangeSelect" title="Filter by Price Range">
                     <option value="ALL">Price: All Ranges</option>
-                    <option value="UNDER_10">Under $10</option>
-                    <option value="10_TO_20">$10 - $20</option>
-                    <option value="ABOVE_20">Above $20</option>
+                    <option value="UNDER_300">Under ₹300</option>
+                    <option value="300_TO_600">₹300 - ₹600</option>
+                    <option value="ABOVE_600">Above ₹600</option>
                 </select>
 
                 <!-- Sort By Select -->
@@ -347,7 +347,7 @@
                                         <i class="fa-solid fa-location-dot"></i>
                                         <%= r.getAddress() != null ? r.getAddress() : "123 Curry Ave, Bangalore" %>
                                     </span>
-                                    <span>$$ • Featured</span>
+                                    <span>Mid-range • Featured</span>
                                 </div>
                             </div>
                         </div>
@@ -367,7 +367,7 @@
                                 <p class="fc-restaurant-cuisine">Authentic Indian Cuisine & Tandoori Specialties</p>
                                 <div class="fc-restaurant-footer">
                                     <span>123 Curry Ave</span>
-                                    <span>$$</span>
+                                    <span>Mid-range</span>
                                 </div>
                             </div>
                         </div>
@@ -444,7 +444,7 @@
                             <div class="fc-diet-icon <%= isVeg ? "veg" : "non-veg" %>" title="<%= isVeg ? "Pure Vegetarian" : "Non-Vegetarian" %>"></div>
                             
                             <h3 class="fc-dish-title"><%= item.getName() %></h3>
-                            <div class="fc-dish-price">$<%= item.getPrice() %></div>
+                            <div class="fc-dish-price">₹<%= item.getPrice() %></div>
                             
                             <p class="fc-dish-desc"><%= item.getDescription() != null ? item.getDescription() : "Fresh ingredients prepared by master chefs." %></p>
                             
@@ -459,11 +459,15 @@
 
                         <div class="fc-dish-action">
                             <img src="<%= itemImg %>" class="fc-dish-thumb" alt="<%= item.getName() %>" loading="lazy" decoding="async" width="104" height="104">
-                            <form action="${pageContext.request.contextPath}/customer/cart/add" method="POST" style="margin: 0; width: 100%; display: flex; justify-content: center;">
-                                <input type="hidden" name="foodId" value="<%= item.getId() %>">
-                                <input type="hidden" name="quantity" value="1">
-                                <button type="submit" class="fc-add-btn">ADD +</button>
-                            </form>
+                            <% if (Boolean.TRUE.equals(item.getAvailable())) { %>
+                                <form action="${pageContext.request.contextPath}/customer/cart/add" method="POST" style="margin: 0; width: 100%; display: flex; justify-content: center;">
+                                    <input type="hidden" name="foodId" value="<%= item.getId() %>">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="fc-add-btn">ADD +</button>
+                                </form>
+                            <% } else { %>
+                                <button type="button" class="fc-add-btn" disabled style="opacity: .55; cursor: not-allowed;">SOLD OUT</button>
+                            <% } %>
                         </div>
                     </div>
                 <%  }
@@ -889,12 +893,12 @@
 
                     // 4. Working Pricing Filter
                     let matchesPrice = true;
-                    if (currentPriceRange === 'UNDER_10') {
-                        matchesPrice = priceVal < 10.0;
-                    } else if (currentPriceRange === '10_TO_20') {
-                        matchesPrice = priceVal >= 10.0 && priceVal <= 20.0;
-                    } else if (currentPriceRange === 'ABOVE_20') {
-                        matchesPrice = priceVal > 20.0;
+                    if (currentPriceRange === 'UNDER_300') {
+                        matchesPrice = priceVal < 300.0;
+                    } else if (currentPriceRange === '300_TO_600') {
+                        matchesPrice = priceVal >= 300.0 && priceVal <= 600.0;
+                    } else if (currentPriceRange === 'ABOVE_600') {
+                        matchesPrice = priceVal > 600.0;
                     }
 
                     // 5. Working Location Filter
@@ -997,6 +1001,9 @@
                 }
                 applyFilters();
             };
+
+            const initialSearch = new URLSearchParams(window.location.search).get('search');
+            if (initialSearch) onSearchUpdate(initialSearch);
 
             // Initial trigger
             applyFilters();

@@ -163,7 +163,7 @@
                     <i class="fa-solid fa-money-bill-trend-up"></i>
                 </div>
                 <div class="fc-metric-content">
-                    <h4>$<%= totalRevenue %></h4>
+                    <h4>₹<%= totalRevenue %></h4>
                     <p>Gross Culinary Sales</p>
                 </div>
             </div>
@@ -243,11 +243,22 @@
                             <td><strong>#FC-<%= o.getId() %></strong></td>
                             <td><i class="fa-solid fa-phone" style="font-size: 11px; color: var(--muted);"></i> <%= o.getPhone() %></td>
                             <td><span style="color: var(--muted);"><%= o.getDeliveryAddress() %></span></td>
-                            <td><strong style="color: var(--primary);">$<%= o.getTotalAmount() %></strong></td>
+                            <td><strong style="color: var(--primary);">₹<%= o.getTotalAmount() %></strong></td>
                             <td>
                                 <span class="fc-status-pill status-<%= st.toLowerCase() %>">
                                     <%= st.replace("_", " ") %>
                                 </span>
+                                <form action="${pageContext.request.contextPath}/restaurant/order-status" method="POST" style="margin-top: 8px; display: flex; gap: 6px;">
+                                    <input type="hidden" name="orderId" value="<%= o.getId() %>">
+                                    <select name="status" aria-label="Update order status" style="font-size: 11px; padding: 4px;">
+                                        <option value="CONFIRMED" <%= "CONFIRMED".equals(st) ? "selected" : "" %>>Confirm</option>
+                                        <option value="PREPARING" <%= "PREPARING".equals(st) ? "selected" : "" %>>Preparing</option>
+                                        <option value="OUT_FOR_DELIVERY" <%= "OUT_FOR_DELIVERY".equals(st) ? "selected" : "" %>>Out for delivery</option>
+                                        <option value="DELIVERED" <%= "DELIVERED".equals(st) ? "selected" : "" %>>Delivered</option>
+                                        <option value="CANCELLED" <%= "CANCELLED".equals(st) ? "selected" : "" %>>Cancel</option>
+                                    </select>
+                                    <button type="submit" class="fc-btn fc-btn-ghost" style="font-size: 11px; padding: 4px 7px;">Save</button>
+                                </form>
                             </td>
                             <td style="color: var(--muted); font-size: 12.5px;">
                                 <%= o.getCreatedAt() != null ? o.getCreatedAt().toString().substring(0, 16) : "Just now" %>
