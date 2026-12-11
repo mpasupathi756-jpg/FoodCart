@@ -51,7 +51,7 @@
             if (rOrders != null) {
                 for (Order o : rOrders) {
                     allOrders.add(o);
-                    if (o.getTotalAmount() != null) {
+                    if (o.getTotalAmount() != null && !"CANCELLED".equalsIgnoreCase(o.getStatus())) {
                         totalPlatformGMV = totalPlatformGMV.add(o.getTotalAmount());
                     }
                 }

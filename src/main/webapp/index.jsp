@@ -557,7 +557,7 @@
                     <div class="fc-map-visual-header">
                         <div>
                             <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); font-weight: 700;">Live Kitchen Geofence</span>
-                            <h3 style="font-size: 18px; font-weight: 800; color: white;">6 Partner Kitchens Serving Your Area</h3>
+                            <h3 style="font-size: 18px; font-weight: 800; color: white;"><%= restaurants != null ? restaurants.size() : 0 %> Partner Kitchens Serving Your Area</h3>
                         </div>
                         <span style="background: rgba(22, 179, 100, 0.2); color: #34D399; padding: 4px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700;">
                             ● All Kitchens Open Now
